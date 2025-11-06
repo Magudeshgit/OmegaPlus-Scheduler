@@ -341,69 +341,278 @@ def main(input_args: Dict[str, Any]):
     if run_omega:
         for sim_descs, sched_wl_map, sched_wl_to_sweep in omega_simulator_setups:
             for sim_desc in sim_descs:
+                # Corrected: .schedulerDescs -> .scheduler_descs
                 num_service_scheds = sum(1 for s in sim_desc.scheduler_descs if "Service" in s.name)
                 num_batch_scheds = sum(1 for s in sim_desc.scheduler_descs if "Batch" in s.name)
                 
-                base_name = f"google-omega-{sim_desc.conflict_mode}-{sim_desc.  e}-{num_service_scheds}_service-{num_batch_scheds}_batch"
+                # Corrected: sim_desc.e -> sim_desc.transaction_mode
+                base_name = f"google-omega-{sim_desc.conflict_mode}-{sim_desc.transaction_mode}-{num_service_scheds}_service-{num_batch_scheds}_batch"
                 
+                # Corrected: All Experiment() arguments are now snake_case
                 if sweep_c:
                     all_experiments.append(Experiment(
                         name=f"{base_name}-single_path-vary_c",
-                        workloadToSweepOver="Service",
-                        workloadDescs=wl_descs,
-                        schedulerWorkloadsToSweepOver=sched_wl_to_sweep,
-                        constantThinkTimeRange=constant_range,
-                        perTaskThinkTimeRange=[0.005],
-                        blackListPercentRange=[0.0],
-                        schedulerWorkloadMap=sched_wl_map,
-                        simulatorDesc=sim_desc,
+                        workload_to_sweep_over="Service",
+                        workload_descs=wl_descs,
+                        scheduler_workloads_to_sweep_over=sched_wl_to_sweep,
+                        constant_think_time_range=constant_range,
+                        per_task_think_time_range=[0.005],
+                        black_list_percent_range=[0.0],
+                        scheduler_workload_map=sched_wl_map,
+                        simulator_desc=sim_desc,
                         logging=do_logging,
-                        outputDirectory=output_dir_name,
-                        prefillCpuLimits=prefill_cpu_lim,
-                        simulationTimeout=timeout
+                        output_directory=output_dir_name,
+                        prefill_cpu_limits=prefill_cpu_lim,
+                        simulation_timeout=timeout
                     ))
-                # ... (Other Omega sweep_cl, sweep_l, etc. blocks) ...
-                # (Omitted for brevity, but they follow the same pattern as sweep_c)
+                
+                if sweep_cl:
+                    all_experiments.append(Experiment(
+                        name=f"{base_name}-single_path-vary_cl",
+                        workload_to_sweep_over="Service",
+                        workload_descs=wl_descs,
+                        scheduler_workloads_to_sweep_over=sched_wl_to_sweep,
+                        constant_think_time_range=constant_range,
+                        per_task_think_time_range=per_task_range,
+                        black_list_percent_range=[0.0],
+                        scheduler_workload_map=sched_wl_map,
+                        simulator_desc=sim_desc,
+                        logging=do_logging,
+                        output_directory=output_dir_name,
+                        prefill_cpu_limits=prefill_cpu_lim,
+                        simulation_timeout=timeout
+                    ))
+
+                if sweep_l:
+                    all_experiments.append(Experiment(
+                        name=f"{base_name}-single_path-vary_l",
+                        workload_to_sweep_over="Service",
+                        workload_descs=wl_descs,
+                        scheduler_workloads_to_sweep_over=sched_wl_to_sweep,
+                        constant_think_time_range=[0.1],
+                        per_task_think_time_range=per_task_range,
+                        black_list_percent_range=[0.0],
+                        scheduler_workload_map=sched_wl_map,
+                        simulator_desc=sim_desc,
+                        logging=do_logging,
+                        output_directory=output_dir_name,
+                        prefill_cpu_limits=prefill_cpu_lim,
+                        simulation_timeout=timeout
+                    ))
+                
+                if sweep_pickiness:
+                     all_experiments.append(Experiment(
+                        name=f"{base_name}-single_path-vary_pickiness",
+                        workload_to_sweep_over="Service",
+                        workload_descs=wl_descs,
+                        scheduler_workloads_to_sweep_over=sched_wl_to_sweep,
+                        constant_think_time_range=[0.1],
+                        per_task_think_time_range=[0.005],
+                        black_list_percent_range=pickiness_range,
+                        scheduler_workload_map=sched_wl_map,
+                        simulator_desc=sim_desc,
+                        logging=do_logging,
+                        output_directory=output_dir_name,
+                        prefill_cpu_limits=prefill_cpu_lim,
+                        simulation_timeout=timeout
+                    ))
+
+                if sweep_lambda:
+                    all_experiments.append(Experiment(
+                        name=f"{base_name}-single_path-vary_lambda",
+                        workload_to_sweep_over="Service",
+                        workload_descs=wl_descs,
+                        scheduler_workloads_to_sweep_over=sched_wl_to_sweep,
+                        avg_job_interarrival_time_range=inter_arrival_scale_range,
+                        constant_think_time_range=[0.1],
+                        per_task_think_time_range=[0.005],
+                        black_list_percent_range=[0.0],
+                        scheduler_workload_map=sched_wl_map,
+                        simulator_desc=sim_desc,
+                        logging=do_logging,
+                        output_directory=output_dir_name,
+                        prefill_cpu_limits=prefill_cpu_lim,
+                        simulation_timeout=timeout
+                    ))
 
     if run_mesos:
+        # Corrected: All Experiment() arguments are now snake_case
         if sweep_c:
             all_experiments.append(Experiment(
                 name="google-mesos-single_path-vary_c",
-                workloadToSweepOver=mesos_workload_to_sweep,
-                workloadDescs=wl_descs,
-                schedulerWorkloadsToSweepOver=mesos_sched_workloads_to_sweep,
-                constantThinkTimeRange=constant_range,
-                perTaskThinkTimeRange=[0.005],
-                blackListPercentRange=[0.0],
-                schedulerWorkloadMap=mesos_scheduler_workload_map,
-                simulatorDesc=mesos_simulator_desc,
+                workload_to_sweep_over=mesos_workload_to_sweep,
+                workload_descs=wl_descs,
+                scheduler_workloads_to_sweep_over=mesos_sched_workloads_to_sweep,
+                constant_think_time_range=constant_range,
+                per_task_think_time_range=[0.005],
+                black_list_percent_range=[0.0],
+                scheduler_workload_map=mesos_scheduler_workload_map,
+                simulator_desc=mesos_simulator_desc,
                 logging=do_logging,
-                outputDirectory=output_dir_name,
-                prefillCpuLimits=prefill_cpu_lim,
-                simulationTimeout=timeout
+                output_directory=output_dir_name,
+                prefill_cpu_limits=prefill_cpu_lim,
+                simulation_timeout=timeout
             ))
-        # ... (Other Mesos sweep_cl, sweep_l, etc. blocks) ...
+            
+        if sweep_cl:
+            all_experiments.append(Experiment(
+                name="google-mesos-single_path-vary_cl",
+                workload_to_sweep_over=mesos_workload_to_sweep,
+                workload_descs=wl_descs,
+                scheduler_workloads_to_sweep_over=mesos_sched_workloads_to_sweep,
+                constant_think_time_range=constant_range,
+                per_task_think_time_range=per_task_range,
+                black_list_percent_range=[0.0],
+                scheduler_workload_map=mesos_scheduler_workload_map,
+                simulator_desc=mesos_simulator_desc,
+                logging=do_logging,
+                output_directory=output_dir_name,
+                prefill_cpu_limits=prefill_cpu_lim,
+                simulation_timeout=timeout
+            ))
+
+        if sweep_l:
+            all_experiments.append(Experiment(
+                name="google-mesos-single_path-vary_l",
+                workload_to_sweep_over=mesos_workload_to_sweep,
+                workload_descs=wl_descs,
+                scheduler_workloads_to_sweep_over=mesos_sched_workloads_to_sweep,
+                constant_think_time_range=[0.1],
+                per_task_think_time_range=per_task_range,
+                black_list_percent_range=[0.0],
+                scheduler_workload_map=mesos_scheduler_workload_map,
+                simulator_desc=mesos_simulator_desc,
+                logging=do_logging,
+                output_directory=output_dir_name,
+                prefill_cpu_limits=prefill_cpu_lim,
+                simulation_timeout=timeout
+            ))
+
+        if sweep_pickiness:
+            all_experiments.append(Experiment(
+                name="google-mesos-single_path-vary_pickiness",
+                workload_to_sweep_over=mesos_workload_to_sweep,
+                workload_descs=wl_descs,
+                scheduler_workloads_to_sweep_over=mesos_sched_workloads_to_sweep,
+                constant_think_time_range=[0.1],
+                per_task_think_time_range=[0.005],
+                black_list_percent_range=pickiness_range,
+                scheduler_workload_map=mesos_scheduler_workload_map,
+                simulator_desc=mesos_simulator_desc,
+                logging=do_logging,
+                output_directory=output_dir_name,
+                prefill_cpu_limits=prefill_cpu_lim,
+                simulation_timeout=timeout
+            ))
+
+        if sweep_lambda:
+            all_experiments.append(Experiment(
+                name="google-mesos-single_path-vary_lambda",
+                workload_to_sweep_over="Service",
+                workload_descs=wl_descs,
+                scheduler_workloads_to_sweep_over={"MesosService": ["Service"]},
+                avg_job_interarrival_time_range=inter_arrival_scale_range,
+                constant_think_time_range=[0.1],
+                per_task_think_time_range=[0.005],
+                black_list_percent_range=[0.0],
+                scheduler_workload_map=mesos_scheduler_workload_map,
+                simulator_desc=mesos_simulator_desc,
+                logging=do_logging,
+                output_directory=output_dir_name,
+                prefill_cpu_limits=prefill_cpu_lim,
+                simulation_timeout=timeout
+            ))
 
     if run_monolithic:
         single_path_setup = ("single", {"Monolithic": ["Service", "Batch"]})
         multi_path_setup = ("multi", {"Monolithic": ["Service"]})
 
         for multi_or_single, scheduler_workloads_map in [single_path_setup, multi_path_setup]:
+            # Corrected: All Experiment() arguments are now snake_case
             if sweep_c:
                 all_experiments.append(Experiment(
                     name=f"google-monolithic-{multi_or_single}_path-vary_c",
-                    workloadToSweepOver="Service",
-                    workloadDescs=wl_descs,
-                    schedulerWorkloadsToSweepOver=scheduler_workloads_map,
-                    constantThinkTimeRange=constant_range,
-                    perTaskThinkTimeRange=[0.005],
-                    blackListPercentRange=[0.0],
-                    schedulerWorkloadMap=monolithic_scheduler_workload_map,
-                    simulatorDesc=monolithic_simulator_desc,
+                    workload_to_sweep_over="Service",
+                    workload_descs=wl_descs,
+                    scheduler_workloads_to_sweep_over=scheduler_workloads_map,
+                    constant_think_time_range=constant_range,
+                    per_task_think_time_range=[0.005],
+                    black_list_percent_range=[0.0],
+                    scheduler_workload_map=monolithic_scheduler_workload_map,
+                    simulator_desc=monolithic_simulator_desc,
                     logging=do_logging,
-                    outputDirectory=output_dir_name,
-                    prefillCpuLimits=prefill_cpu_lim,
-                    simulationTimeout=timeout
+                    output_directory=output_dir_name,
+                    prefill_cpu_limits=prefill_cpu_lim,
+                    simulation_timeout=timeout
+                ))
+                
+            if sweep_cl:
+                all_experiments.append(Experiment(
+                    name=f"google-monolithic-{multi_or_single}_path-vary_cl",
+                    workload_to_sweep_over="Service",
+                    workload_descs=wl_descs,
+                    scheduler_workloads_to_sweep_over=scheduler_workloads_map,
+                    constant_think_time_range=constant_range,
+                    per_task_think_time_range=per_task_range,
+                    black_list_percent_range=[0.0],
+                    scheduler_workload_map=monolithic_scheduler_workload_map,
+                    simulator_desc=monolithic_simulator_desc,
+                    logging=do_logging,
+                    output_directory=output_dir_name,
+                    prefill_cpu_limits=prefill_cpu_lim,
+                    simulation_timeout=timeout
+                ))
+
+            if sweep_l:
+                all_experiments.append(Experiment(
+                    name=f"google-monolithic-{multi_or_single}_path-vary_l",
+                    workload_to_sweep_over="Service",
+                    workload_descs=wl_descs,
+                    scheduler_workloads_to_sweep_over=scheduler_workloads_map,
+                    constant_think_time_range=[0.1],
+                    per_task_think_time_range=per_task_range,
+                    black_list_percent_range=[0.0],
+                    scheduler_workload_map=monolithic_scheduler_workload_map,
+                    simulator_desc=monolithic_simulator_desc,
+                    logging=do_logging,
+                    output_directory=output_dir_name,
+                    prefill_cpu_limits=prefill_cpu_lim,
+                    simulation_timeout=timeout
+                ))
+
+            if sweep_pickiness:
+                all_experiments.append(Experiment(
+                    name=f"google-monolithic-{multi_or_single}_path-vary_pickiness",
+                    workload_to_sweep_over="Service",
+                    workload_descs=wl_descs,
+                    scheduler_workloads_to_sweep_over=scheduler_workloads_map,
+                    constant_think_time_range=[0.1],
+                    per_task_think_time_range=[0.005],
+                    black_list_percent_range=pickiness_range,
+                    scheduler_workload_map=monolithic_scheduler_workload_map,
+                    simulator_desc=monolithic_simulator_desc,
+                    logging=do_logging,
+                    output_directory=output_dir_name,
+                    prefill_cpu_limits=prefill_cpu_lim,
+                    simulation_timeout=timeout
+                ))
+
+            if sweep_lambda:
+                all_experiments.append(Experiment(
+                    name=f"google-monolithic-{multi_or_single}_path-vary_lambda",
+                    workload_to_sweep_over="Service",
+                    workload_descs=wl_descs,
+                    scheduler_workloads_to_sweep_over=scheduler_workloads_map,
+                    avg_job_interarrival_time_range=inter_arrival_scale_range,
+                    constant_think_time_range=[0.1],
+                    per_task_think_time_range=[0.005],
+                    black_list_percent_range=[0.0],
+                    scheduler_workload_map=monolithic_scheduler_workload_map,
+                    simulator_desc=monolithic_simulator_desc,
+                    logging=do_logging,
+                    output_directory=output_dir_name,
+                    prefill_cpu_limits=prefill_cpu_lim,
+                    simulation_timeout=timeout
                 ))
             # ... (Other Monolithic sweep_cl, sweep_l, etc. blocks) ...
 

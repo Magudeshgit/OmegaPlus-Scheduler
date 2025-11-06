@@ -56,6 +56,7 @@ class Simulator(ABC):
         # self.agenda is a min-heap, storing (time, action_func) tuples
         self.agenda: List[Tuple[float, Callable]] = []
         self._curtime: float = 0.0
+        self._event_counter: int = 0
 
     @property
     def agenda_size(self) -> int:
@@ -74,7 +75,9 @@ class Simulator(ABC):
         Schedules an action to occur after a specified delay.
         """
         event_time = self.current_time + delay
-        heapq.heappush(self.agenda, (event_time, action))
+        event_id = self._event_counter
+        self._event_counter += 1
+        heapq.heappush(self.agenda, (event_time, event_id, action))
 
     def _next(self):
         """
@@ -82,8 +85,8 @@ class Simulator(ABC):
         """
         if not self.agenda:
             return
-        
-        event_time, action = heapq.heappop(self.agenda)
+
+        event_time, event_id, action = heapq.heappop(self.agenda) # <--- UPDATED
         self._curtime = event_time
         action()
 
